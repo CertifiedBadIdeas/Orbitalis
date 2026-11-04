@@ -243,3 +243,10 @@ key as equivalent. NeoForge can allocate this optional container during a metada
 changing gameplay data. This rule applies to both staging checks and native reconstruction, including
 older journal snapshots. Saved payloads and live block entities are never rewritten by comparison.
 Nonempty metadata, malformed tag types, nested cargo tags, coordinates, fuel and terrain remain exact.
+
+Player checkpoint state may carry the optional byte `ship_relative_motion`. Sable deck contact or a
+plot-owned mount marks this at capture: native deck transport is separate from player
+`deltaMovement`. Such motion rotates into the destination basis without adding frame transport a
+second time, on both server restoration and the existing client motion payload. Free-flight player
+motion still uses the full inertial transform. Older states without this field retain their original
+absolute-motion interpretation; existing journal versions and packet schemas are unchanged.

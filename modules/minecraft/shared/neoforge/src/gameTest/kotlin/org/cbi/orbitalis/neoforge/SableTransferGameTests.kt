@@ -233,6 +233,10 @@ object SableTransferGameTests {
                     helper.assertTrue(SubLevelPhysicsSystem.require(body.level).paused, "Ship resumed before teleport acknowledgment")
                     // Even an early plot-space movement report cannot release a pending teleport.
                     (player as EntityMovementExtension).`sable$setTrackingSubLevel`(body)
+                    helper.assertTrue(
+                        SableShipTransfer.playerState(player).getBoolean("ship_relative_motion"),
+                        "Deck motion was captured as free-flight velocity",
+                    )
                     helper.assertTrue(!ShipTransferPilotSync.NATIVE.isReady(player, body), "Unacknowledged pilot was ready")
                     if (++contactTicks <= 3) return false
                     GameTestPlayers.acknowledgeTeleport(player)

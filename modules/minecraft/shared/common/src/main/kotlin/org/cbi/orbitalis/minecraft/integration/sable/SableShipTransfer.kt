@@ -1019,6 +1019,8 @@ class SableShipTransfer(
                 it.putDouble("vz", player.deltaMovement.z)
                 it.putDouble("yaw", player.yRot.toDouble())
                 it.putDouble("pitch", player.xRot.toDouble())
+                // Sable carries deck motion separately from the player's deltaMovement.
+                it.putBoolean("ship_relative_motion", SableShipContact.resolve(player) != null)
             }
 
         private fun position(tag: CompoundTag) = Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"))
@@ -1043,7 +1045,7 @@ class SableShipTransfer(
                     org.cbi.orbitalis.core.orbit.Rotation3.IDENTITY
                 }
             val offset =
-                if (frame != null && sourceDimension != targetDimension) {
+                if (frame != null && sourceDimension != targetDimension && !state.getBoolean("ship_relative_motion")) {
                     frame
                         .state(
                             org.cbi.orbitalis.core.planet

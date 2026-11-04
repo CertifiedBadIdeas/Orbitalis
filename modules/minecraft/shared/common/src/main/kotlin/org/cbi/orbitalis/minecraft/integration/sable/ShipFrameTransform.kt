@@ -99,7 +99,14 @@ class ShipFrameTransform(
                     Vector3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z")),
                     Vector3(tag.getDouble("vx"), tag.getDouble("vy"), tag.getDouble("vz")) * 20.0,
                 )
-            val result = sample.state(source, from, to)
+            val result =
+                sample.state(source, from, to).let {
+                    if (state.getBoolean("ship_relative_motion")) {
+                        it.copy(velocity = sample.direction(source.velocity, from, to))
+                    } else {
+                        it
+                    }
+                }
             for ((key, value) in listOf(
                 "x" to result.position.x,
                 "y" to result.position.y,

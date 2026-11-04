@@ -132,6 +132,9 @@ object ShipTransferPassengers {
             }
             if (e.getBoolean("player")) {
                 val s = e.getCompound("state")
+                require(!s.contains("ship_relative_motion") || s.contains("ship_relative_motion", 1)) {
+                    "Invalid player motion ownership"
+                }
                 for (k in listOf("x", "y", "z", "vx", "vy", "vz", "yaw", "pitch")) {
                     require(s.contains(k, 99) && s.getDouble(k).isFinite()) {
                         "Invalid player state"

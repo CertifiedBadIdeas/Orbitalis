@@ -430,6 +430,9 @@ data class ShipTransferRecord(
             for (key in if (pilotId == null) emptyList() else listOf("source_pilot", "destination_pilot")) {
                 require(tag.contains(key, 10)) { "Missing pilot snapshot" }
                 val pilot = tag.getCompound(key)
+                require(
+                    !pilot.contains("ship_relative_motion") || pilot.contains("ship_relative_motion", 1),
+                ) { "Invalid pilot motion ownership" }
                 for (axis in listOf("x", "y", "z", "vx", "vy", "vz", "yaw", "pitch")) {
                     require(pilot.contains(axis, 99) && pilot.getDouble(axis).isFinite()) { "Invalid pilot state" }
                 }
