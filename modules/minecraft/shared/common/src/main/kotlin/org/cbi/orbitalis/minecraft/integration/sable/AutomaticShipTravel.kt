@@ -127,7 +127,14 @@ class AutomaticShipTravel(
                         ?: continue
                 if (!tickets.destination.ready) continue
                 val b = body.boundingBox()
-                if (b.maxX() - b.minX() > 32 || b.maxZ() - b.minZ() > 32) continue
+                if (!ShipTransferSize.acceptsWorldSize(
+                        b.maxX() - b.minX(),
+                        b.maxY() - b.minY(),
+                        b.maxZ() - b.minZ(),
+                    )
+                ) {
+                    continue
+                }
                 try {
                     val participants = ShipTransferPassengers.nearby(body)
                     val player = participants.filterIsInstance<ServerPlayer>().singleOrNull()
