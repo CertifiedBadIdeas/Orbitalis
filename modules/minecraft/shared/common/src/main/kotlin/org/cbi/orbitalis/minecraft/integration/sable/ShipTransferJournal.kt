@@ -330,9 +330,11 @@ data class ShipTransferRecord(
                     },
                 ) { "Invalid world bounds" }
                 require(
-                    bounds.maxX() >= bounds.minX() && bounds.maxY() >= bounds.minY() && bounds.maxZ() >= bounds.minZ() &&
-                        bounds.maxX() - bounds.minX() <= 32 &&
-                        bounds.maxZ() - bounds.minZ() <= 32,
+                    ShipTransferSize.acceptsWorldSize(
+                        bounds.maxX() - bounds.minX(),
+                        bounds.maxY() - bounds.minY(),
+                        bounds.maxZ() - bounds.minZ(),
+                    ),
                 ) { "Unbounded snapshot" }
                 val decoded = SableNBTUtils.readPose3d(pose)
                 val orbitalSnapshot = if (index == 0) tag.getBoolean("source_is_orbit") else !tag.getBoolean("source_is_orbit")

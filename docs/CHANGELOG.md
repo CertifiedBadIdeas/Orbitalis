@@ -20,6 +20,9 @@ limitations under the License.
 
 ## 0.2.0 — In development
 
+- Support independent larger ships for surface/space transfers: up to 64 blocks per native axis,
+  65,536 blocks of native bounds and 25 occupied plot chunks, with rotation-safe destination bounds.
+
 - Keep the F6 observation camera in world coordinates when its collision ray hits another
   ship or hinged engine pod. Ray casting and hit projection now share the interpolated render pose.
 

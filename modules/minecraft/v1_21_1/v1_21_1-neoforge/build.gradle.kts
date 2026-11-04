@@ -203,7 +203,7 @@ val generateGameTestResources = tasks.register("generateGameTestResources") {
 gameTest.resources.srcDir(generateGameTestResources.map { generatedGameTestResources.get() })
 
 val gameTestSuite = providers.gradleProperty("orbitalisGameTestSuite").orElse("all").get()
-require(gameTestSuite in setOf("all", "ticking", "surface", "transfer", "flat", "travel", "navigation", "sparse", "atlas", "objects", "terrain", "map", "moon", "settings", "scaled", "sectors", "control", "planets")) { "Unknown GameTest suite: $gameTestSuite" }
+require(gameTestSuite in setOf("all", "ticking", "surface", "transfer", "large-transfer", "flat", "travel", "navigation", "sparse", "atlas", "objects", "terrain", "map", "moon", "settings", "scaled", "sectors", "control", "planets")) { "Unknown GameTest suite: $gameTestSuite" }
 apply(from = "${rootProject.projectDir}/gradle/gametest-lifecycle.gradle.kts")
 val gameTestReport = layout.buildDirectory.file("test-results/gameTestServer/results.xml")
 loom.runs.register("gameTestServer") {
@@ -252,7 +252,7 @@ tasks.configureEach {
             val cases = document.getElementsByTagName("testcase")
             val names = (0 until cases.length).map { (cases.item(it) as org.w3c.dom.Element).getAttribute("name") }.toSet()
             val surfaceNames = setOf("nativeoverworldborder", "borderinitializationpreservescustomization", "spaceborderisindependent", "legacydefaultborderexpansion", "surfacefootprintmigration", "timeddestinationpreparation", "orbitalspacehasnovoidfloor", "playervacuuminertia", "playersurfaceanddistantgravity", "vacuummovementpackets")
-            val transferNames = setOf("overworldtransferroundtripandrecovery", "retireddiagnosticjournalhandling")
+            val transferNames = setOf("overworldtransferroundtripandrecovery", "largeshiproundtripandrecovery", "retireddiagnosticjournalhandling")
             val travelNames = setOf("automaticemptyshiproundtrip", "automaticmountedsurvivalpassenger", "independentsurvivalplayerroundtrip", "independentsurvivalplayeredgeroundtrip", "automaticemptyshipedgeroundtrip", "automaticmountededgeroundtrip", "automaticemptyshipunderroundtrip", "automaticmountedunderroundtrip")
             val navigationNames = setOf("nativecoastforecastandpacket", "navigationbookmarkpersistence")
             val sparseNames = setOf("nativeterrainloadingcontrol", "nativevacuumflightwithoutterrain", "nativevacuumshipcollision", "vacuumstorageandconstruction", "vacuummetadatacompatibility")
@@ -278,6 +278,7 @@ tasks.configureEach {
                 "flat" -> setOf("nativefinitebodyfreeorbit")
                 "surface" -> surfaceNames
                 "ticking" -> setOf("loadedshiptickswithoutplayers")
+                "large-transfer" -> setOf("largeshiproundtripandrecovery")
                 "transfer" -> transferNames + travelNames
                 else -> setOf("loadedshiptickswithoutplayers", "mercuryshiplandingroundtrip", "venusshiplandingroundtrip", "mercuryindependentplayerroundtrip", "venusindependentplayerroundtrip", "nativeinnerplanetterrain", "innerplanetseedpacket", "nativelunarterrain", "nativelunargroundcontact", "lunarshiproundtrip", "lunarsideroundtrip", "lunarundersideroundtrip", "fastcreativelunarplayer", "fastspectatorlunaredge", "fastsurvivallunarunderside") + sectorNames + mapNames + objectNames + terrainNames + atlasNames + surfaceNames + transferNames + travelNames + navigationNames + sparseNames + setOf("nativefinitebodyfreeorbit", "nativeworldcreationsettings", "nativeskylightingsettings", "nativeearthcloudweathersnapshot", "flightcontroloutsideorbitalis")
             }

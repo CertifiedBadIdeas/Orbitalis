@@ -185,10 +185,11 @@ object SableTransferGameTests {
     @GameTest(template = "lab_empty", templateNamespace = "orbitalis", batch = "flat_transfer", timeoutTicks = 600)
     fun overworldTransferRoundTripAndRecovery(helper: GameTestHelper) = transferScenario(helper, FlatPlanetSpace.SPACE, Level.OVERWORLD)
 
-    private fun transferScenario(
+    internal fun transferScenario(
         helper: GameTestHelper,
         route: ResourceKey<Level>,
         surfaceKey: ResourceKey<Level> = Level.OVERWORLD,
+        large: Boolean = false,
     ) {
         val server = helper.level.server
         val surface = checkNotNull(server.getLevel(surfaceKey))
@@ -347,6 +348,60 @@ object SableTransferGameTests {
         source.plot.newEmptyChunk(source.plot.centerChunk)
         source.plot.embeddedLevelAccessor.setBlock(BlockPos.ZERO, Blocks.GOLD_BLOCK.defaultBlockState(), 3)
         source.plot.embeddedLevelAccessor.setBlock(BlockPos(0, 1, 0), Blocks.CHEST.defaultBlockState(), 3)
+        if (large) {
+            // Native writes outside loaded storage are refused; allocate all fixture chunks first.
+            // Place minima at chunk offset 15 so this 52 x 22 hull occupies five by three chunks.
+            val centre = source.plot.centerBlock
+            val shiftX = Math.floorMod(41 - centre.x, 16)
+            val shiftZ = Math.floorMod(26 - centre.z, 16)
+            val minimum = ChunkPos(centre.offset(-26 + shiftX, 0, -11 + shiftZ))
+            val maximum = ChunkPos(centre.offset(25 + shiftX, 14, 10 + shiftZ))
+            for (x in minimum.x..maximum.x) {
+                for (z in minimum.z..maximum.z) {
+                    val chunk = ChunkPos(x, z)
+                    if (source.plot.loadedChunks.none { it.chunk.pos == chunk }) source.plot.newEmptyChunk(chunk)
+                }
+            }
+            for (x in -26..25) {
+                for (z in -11..10) {
+                    check(
+                        source.plot.embeddedLevelAccessor.setBlock(
+                            BlockPos(x + shiftX, 0, z + shiftZ),
+                            Blocks.OAK_PLANKS.defaultBlockState(),
+                            3,
+                        ),
+                    )
+                    if (x in listOf(-26, 25) || z in listOf(-11, 10)) {
+                        check(
+                            source.plot.embeddedLevelAccessor.setBlock(
+                                BlockPos(x + shiftX, 14, z + shiftZ),
+                                Blocks.OAK_PLANKS.defaultBlockState(),
+                                3,
+                            ),
+                        )
+                    }
+                }
+            }
+            for (x in listOf(-26, 25)) {
+                for (z in listOf(-11, 10)) {
+                    for (y in 1..13) {
+                        check(
+                            source.plot.embeddedLevelAccessor.setBlock(
+                                BlockPos(x + shiftX, y, z + shiftZ),
+                                Blocks.OAK_PLANKS.defaultBlockState(),
+                                3,
+                            ),
+                        )
+                    }
+                }
+            }
+            helper.assertTrue(
+                org.cbi.orbitalis.minecraft.integration.sable.SableShipChunks
+                    .occupied(source)
+                    .size > 9,
+                "Large transfer fixture did not cross the previous native chunk limit",
+            )
+        }
 
         fun chest(body: ServerSubLevel): ChestBlockEntity =
             body.plot.loadedChunks
@@ -464,6 +519,14 @@ object SableTransferGameTests {
                 "Cargo changed during transfer/recovery",
             )
             helper.assertTrue(body.logicalPose().orientation().dot(expectedAngle) > 0.99999, "Orientation changed")
+            if (large) {
+                val bounds = body.plot.boundingBox
+                helper.assertTrue(
+                    bounds.maxX() - bounds.minX() + 1 == 52 && bounds.maxY() - bounds.minY() + 1 == 15 &&
+                        bounds.maxZ() - bounds.minZ() + 1 == 22,
+                    "Large hull bounds changed during transfer/recovery: $bounds; size=${bounds.maxX() - bounds.minX() + 1} x ${bounds.maxY() - bounds.minY() + 1} x ${bounds.maxZ() - bounds.minZ() + 1}",
+                )
+            }
         }
 
         val foreign = mutableListOf<Pair<ServerLevel, ServerSubLevel>>()
@@ -975,4 +1038,12 @@ object SableTransferGameTests {
             }
         }
     }
+}
+
+@PrefixGameTestTemplate(false)
+object LargeShipTransferGameTests {
+    @JvmStatic
+    @GameTest(template = "lab_empty", templateNamespace = "orbitalis", batch = "large_transfer", timeoutTicks = 1200)
+    fun largeShipRoundTripAndRecovery(helper: GameTestHelper) =
+        SableTransferGameTests.transferScenario(helper, FlatPlanetSpace.SPACE, large = true)
 }

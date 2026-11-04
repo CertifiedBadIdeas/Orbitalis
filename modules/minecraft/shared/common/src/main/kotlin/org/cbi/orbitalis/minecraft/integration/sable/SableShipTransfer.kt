@@ -721,7 +721,14 @@ class SableShipTransfer(
         val pose = SableNBTUtils.readPose3d(snapshot.getCompound("pose"))
         require(pose.position().isFinite && pose.position().length() <= 2e6) { "Destination exceeds safe native chart coordinates" }
         val bounds = SableNBTUtils.readBoundingBox(snapshot.getCompound("world_bounds"))
-        require(bounds.maxX() - bounds.minX() <= 32 && bounds.maxZ() - bounds.minZ() <= 32) { "Diagnostic craft is too wide" }
+        require(
+            listOf(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ()).all { it.isFinite() } &&
+                ShipTransferSize.acceptsWorldSize(
+                    bounds.maxX() - bounds.minX(),
+                    bounds.maxY() - bounds.minY(),
+                    bounds.maxZ() - bounds.minZ(),
+                ),
+        ) { "Ship exceeds bounded destination dimensions" }
         for (cx in (kotlin.math.floor(bounds.minX()).toInt() shr 4)..(kotlin.math.floor(bounds.maxX()).toInt() shr 4)) {
             for (cz in (
                 kotlin.math
@@ -783,7 +790,9 @@ class SableShipTransfer(
         val pointer = checkNotNull(body.lastSerializationPointer) { "Native checkpoint did not save the destination" }
         val storage = SubLevelContainer.getContainer(body.level)!!.holdingChunkMap.storage
         val saved = checkNotNull(storage.attemptLoadSubLevel(pointer.chunkPos(), pointer.local())) { "Native checkpoint is unreadable" }
-        check(saved.uuid() == body.uniqueId) { "Native checkpoint identity mismatch" }
+        check(saved.uuid() == body.uniqueId) {
+            "Native checkpoint identity mismatch: expected ${body.uniqueId}, saved ${saved.uuid()}, pointer=$pointer"
+        }
         verifyCargo(
             SableShipSnapshot.capture(body, active?.let { ShipTransferPassengers.ids(it.sourcePassengers) } ?: emptySet()),
             saved.fullTag().copy().also { SableShipChunks.compactCapture(body, it) },

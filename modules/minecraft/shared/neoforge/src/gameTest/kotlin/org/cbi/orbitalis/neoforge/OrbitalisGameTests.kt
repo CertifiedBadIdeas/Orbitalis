@@ -46,6 +46,7 @@ object OrbitalisGameTests {
                     "control",
                     "surface",
                     "transfer",
+                    "large-transfer",
                     "flat",
                     "travel",
                     "navigation",
@@ -62,6 +63,10 @@ object OrbitalisGameTests {
                 ),
         ) {
             "Unknown GameTest suite: $suite"
+        }
+        if (suite == "large-transfer") {
+            event.register(LargeShipTransferGameTests::class.java)
+            return
         }
         if (suite == "all" || suite == "ticking") event.register(UnattendedShipGameTests::class.java)
         if (suite == "ticking") return
@@ -129,6 +134,7 @@ object OrbitalisGameTests {
             }
             event.register(AutomaticTravelGameTests::class.java)
             event.register(SableTransferGameTests::class.java)
+            event.register(LargeShipTransferGameTests::class.java)
         }
     }
 }

@@ -212,8 +212,9 @@ meshes cached by seed and detail level on the client. The field does not load Mi
 [Earth cloud state](earth-cloud-state.md) documents the authoritative weather snapshot and shared
 physical-time wind used on the surface, orbital map and in space.
 
-Small-ship transfer permits up to nine occupied native plot chunks within the existing 4096-block
-live bounding volume and payload limits. Native assembly chooses an anchor from its block collection;
-the same hull can therefore straddle additional chunk rows without gaining size or cargo. Empty read
-caches remain separately excluded only after proof that they carry no persistent state. The journal
-format remains unchanged; older readers fail closed on active snapshots above their four-chunk limit.
+Ship transfer size policy lives in `ShipTransferSize`: native axes up to 64 blocks, native bounding
+volume up to 65,536 blocks, at most 25 occupied plot chunks, and a rotation-safe world AABB up to
+112 metres per axis. Preflight, capture, destination and journal share these limits. The journal
+keeps its existing schema and 16 MiB encoded/decoded payload budget. Empty read caches remain
+excluded only after proof that they carry no persistent state. Older readers can reject larger
+active snapshots; complete active transactions before downgrading.

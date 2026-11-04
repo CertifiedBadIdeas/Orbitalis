@@ -44,7 +44,7 @@ completion, void biomes and heightmaps, feature/entity rejection and ordinary ru
 The default `all` suite also includes these two scenarios and requires four surface-atlas sampling/persistence/backfill/packet scenarios, ten surface
 border/footprint-persistence/preload/void-floor/player-motion scenarios, eleven finite-orbit/ship-transfer/retirement/travel scenarios, two navigation scenarios, five sparse-vacuum scenarios and four orbital-object/clock scenarios, with no
 failed, skipped or error results in a fresh XML report. `-PorbitalisGameTestSuite=surface` runs the ten
-surface cases alone; `-PorbitalisGameTestSuite=transfer` runs the ten native transfer/recovery/retirement/travel cases
+surface cases alone; `-PorbitalisGameTestSuite=transfer` runs the eleven native transfer/recovery/retirement/travel cases
 without the full-orbit performance cost. See [flat surface](flat-surface.md), [flight gravity](flight-gravity.md) and
 [ship transfer](ship-transfer.md). Use `-PorbitalisGameTestSuite=flat` for the inert finite-body native orbit alone. The consumer separately
 requires twenty-eight native flight scenarios, including remote multi-ship commands without added loading tickets; `-PorbitalisConsumerGameTestSuite=flat` runs its low-orbit
@@ -203,3 +203,8 @@ The consumer also provides focused `fuel`, `expedition` and `expedition-mission`
 and cutoff; finite coal-powered supply, assembly, hold and resource-preserving reconstruction; and
 the fuelled ascent, free orbit and return scenario, respectively. A server-side inert pilot does not
 replace an observed client flight.
+
+The transfer suite includes `largeShipRoundTripAndRecovery`: a native 52 x 22 x 15 hull with
+more than nine occupied chunks, preserved chest cargo and exact motion, an inert pilot, relocated
+plots, asynchronous participants, round-trip reconstruction and PREPARED/COMMITTED recovery.
+This is server lifecycle evidence; it does not establish client appearance or powered flight.

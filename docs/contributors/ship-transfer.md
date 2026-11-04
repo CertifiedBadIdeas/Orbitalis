@@ -48,20 +48,25 @@ after readiness. Automatic handoffs need no controller or command.
 
 ## Supported boundary
 
-The adapter accepts a ship with at most nine occupied native plot chunks and a 4096-block bounding
-volume, at most 32 m wide in x/z. Prefer the original native plot address when free; otherwise choose
-an available address from Sable's occupancy bitmap, including reservations for unloaded ships.
-A full destination rejects before modifying the source. Persist the selected address in PREPARED,
-then recheck it before reconstruction; a slot claimed during asynchronous preparation cancels safely.
-Foreign ships are never moved to make room. Physical destination obstructions still reject transfer.
-Destination terrain/nearby entities must be clear. Other players may stay in either participating level.
-Read-created empty plot chunks are omitted from snapshot copies only after live proof of no blocks,
-block entities, pending ticks, attached entities, auxiliary lights or chunk attachments. Meaningful
-chunks remain subject to the nine-chunk journal limit. Native disk saves remain unchanged.
-The nine-chunk allowance handles a 32-by-32 footprint straddling three native chunk rows and columns when Sable chooses an off-centre assembly anchor;
-the 4096-block live bounding-volume limit still applies. Journal NBT shape and versions are unchanged.
-Existing records remain readable; older Orbitalis builds reject active records containing more than
-four chunks, so finish such transfers with this version before downgrading.
+The adapter accepts one independent ship with at most 25 occupied native plot chunks, a native
+bounding volume of 65,536 blocks, and at most 64 blocks on each native axis. This includes a
+52 x 22 x 15 freighter. Native bounds include empty interior space. The separate world AABB limit
+is 112 m on every axis, allowing a supported hull to rotate without failing destination or journal
+validation. An off-centre 64-block footprint may straddle five native chunk rows and columns.
+The compressed and decoded journal payload remains limited to 16 MiB; larger inventories or
+third-party metadata can still exceed that independent budget.
+
+Prefer the original native plot address when free; otherwise choose an available address from
+Sable's occupancy bitmap, including unloaded-ship reservations. A full destination rejects before
+modifying the source. Persist the selected address in PREPARED, then recheck it before reconstruction;
+a claimed slot cancels safely. Foreign ships are never moved to make room. Physical destination
+obstructions still reject transfer. Destination terrain/nearby entities must be clear.
+Other players may stay in either participating level.
+Read-created empty plot chunks are omitted only after live proof of no blocks, block entities,
+pending ticks, attached entities, auxiliary lights or chunk attachments. Meaningful chunks remain
+subject to the 25-chunk journal limit. Native disk saves and journal schemas remain unchanged.
+Old records remain readable; older builds can reject active larger-ship records, so finish active
+transfers before downgrading. DONE receipts carry no replayable ship snapshot.
 
 Connected/overlapping native chains, kinematic contraptions, more than one onboard player and
 pending block/fluid ticks are rejected. Up to 32 native serializable entities can travel, including

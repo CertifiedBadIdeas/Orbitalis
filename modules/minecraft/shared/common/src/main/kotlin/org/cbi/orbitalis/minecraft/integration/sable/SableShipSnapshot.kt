@@ -93,9 +93,15 @@ object SableShipSnapshot {
             "Connected or overlapping constructions are not supported by this diagnostic"
         }
         require(body.plot.contraptions.isEmpty()) { "Kinematic contraptions are not supported" }
-        require(SableShipChunks.occupied(body).size <= SableShipChunks.MAX_OCCUPIED_CHUNKS && body.plot.boundingBox.volume() <= 4096) {
-            "Diagnostic ship exceeds nine occupied plot chunks or 4096 blocks of bounds"
-        }
+        val nativeBounds = body.plot.boundingBox
+        require(
+            SableShipChunks.occupied(body).size <= ShipTransferSize.MAX_OCCUPIED_CHUNKS &&
+                ShipTransferSize.acceptsNativeSize(
+                    nativeBounds.maxX().toLong() - nativeBounds.minX() + 1,
+                    nativeBounds.maxY().toLong() - nativeBounds.minY() + 1,
+                    nativeBounds.maxZ().toLong() - nativeBounds.minZ() + 1,
+                ),
+        ) { "Ship exceeds 64 blocks per native axis, 65536 blocks of bounds or 25 occupied plot chunks" }
         val bounds = body.boundingBox()
         val area = AABB(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY() + 3.0, bounds.maxZ()).inflate(1.0)
         require(
