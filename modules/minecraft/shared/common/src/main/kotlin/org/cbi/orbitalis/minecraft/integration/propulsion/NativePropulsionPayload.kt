@@ -22,9 +22,18 @@ import net.minecraft.nbt.CompoundTag
 
 /** Pinned optional-engine reconstruction policies; never mutates live state or saved payloads. */
 object NativePropulsionPayload {
+    private val kineticTypes =
+        setOf(
+            "simulated:portable_engine",
+            "create:simple_kinetic",
+            "create:mechanical_pump",
+            "create:motor",
+            "createpropulsion:stirling_engine_block_entity",
+        )
+
     fun forComparison(payload: CompoundTag): CompoundTag {
         val type = payload.getString("id")
-        if (type in setOf("simulated:portable_engine", "create:simple_kinetic", "create:mechanical_pump", "create:motor")) {
+        if (type in kineticTypes) {
             // Create 6.0.10 initializes updateSpeed=true in the kinetic constructor and
             // deliberately does not restore it in read(). The first native attachKinetics
             // clears this work request. Coal, burn time, direction, speed and network stay exact.
@@ -34,7 +43,7 @@ object NativePropulsionPayload {
             ) { "Invalid native kinetic rebuild flag" }
             return payload.copy().also { it.remove("NeedsSpeedUpdate") }
         }
-        if (type == "createpropulsion:thruster_block_entity") {
+        if (type in setOf("createpropulsion:thruster_block_entity", "createpropulsion:liquid_burner_block_entity")) {
             return payload.copy().also { copy ->
                 for (entry in copy.getList("Tanks", 10)) {
                     val level = (entry as CompoundTag).getCompound("Level")

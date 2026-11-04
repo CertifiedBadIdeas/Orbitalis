@@ -19,6 +19,7 @@
 package org.cbi.orbitalis.minecraft.integration.propulsion
 
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -45,6 +46,102 @@ class NativePropulsionPayloadTest {
             original.copy().apply { getCompound("Network").putLong("Id", 43) },
         )) {
             assertNotEquals(NativePropulsionPayload.forComparison(original), NativePropulsionPayload.forComparison(changed))
+        }
+    }
+
+    @Test fun rebuiltStirlingRetainsNativeDriveState() {
+        val original =
+            motor().apply {
+                putString("id", "createpropulsion:stirling_engine_block_entity")
+                putInt("activeTicks", 40)
+                putBoolean("isPowered", true)
+                putBoolean("computerActive", false)
+            }
+        val rebuilt = original.copy().apply { putBoolean("NeedsSpeedUpdate", true) }
+        val before = rebuilt.copy()
+        assertEquals(NativePropulsionPayload.forComparison(original), NativePropulsionPayload.forComparison(rebuilt))
+        assertEquals(before, rebuilt)
+        for (changed in listOf(
+            original.copy().apply { putInt("activeTicks", 39) },
+            original.copy().apply { putBoolean("isPowered", false) },
+            original.copy().apply { putBoolean("computerActive", true) },
+            original.copy().apply { putInt("ScrollValue", -256) },
+            original.copy().apply { putFloat("Speed", 0f) },
+            original.copy().apply { getCompound("Network").putLong("Id", 43) },
+        )) {
+            assertNotEquals(NativePropulsionPayload.forComparison(original), NativePropulsionPayload.forComparison(changed))
+        }
+        assertFailsWith<IllegalStateException> {
+            NativePropulsionPayload.forComparison(original.copy().apply { putBoolean("NeedsSpeedUpdate", false) })
+        }
+    }
+
+    @Test fun liquidTankAnimationRebuildKeepsFiniteFuelAndDriveValuesExact() {
+        for (type in listOf("createpropulsion:thruster_block_entity", "createpropulsion:liquid_burner_block_entity")) {
+            val original =
+                CompoundTag().apply {
+                    putString("id", type)
+                    put(
+                        "Tanks",
+                        ListTag().apply {
+                            add(
+                                CompoundTag().apply {
+                                    put(
+                                        "Level",
+                                        CompoundTag().apply {
+                                            putFloat("Speed", 0.25f)
+                                            putFloat("Target", 1f)
+                                            putFloat("Value", 1f)
+                                        },
+                                    )
+                                    put(
+                                        "TankContent",
+                                        CompoundTag().apply {
+                                            put(
+                                                "Fluid",
+                                                CompoundTag().apply {
+                                                    putInt("amount", 200)
+                                                    putString("id", "createpropulsion:turpentine")
+                                                },
+                                            )
+                                        },
+                                    )
+                                },
+                            )
+                        },
+                    )
+                }
+            val rebuilt = original.copy().apply { getList("Tanks", 10).getCompound(0).getCompound("Level").putBoolean("Force", true) }
+            val before = rebuilt.copy()
+            assertEquals(NativePropulsionPayload.forComparison(original), NativePropulsionPayload.forComparison(rebuilt))
+            assertEquals(before, rebuilt)
+            for (changed in listOf(
+                original.copy().apply {
+                    getList(
+                        "Tanks",
+                        10,
+                    ).getCompound(0).getCompound("TankContent").getCompound("Fluid").putInt("amount", 201)
+                },
+                original.copy().apply {
+                    getList("Tanks", 10)
+                        .getCompound(0)
+                        .getCompound("TankContent")
+                        .getCompound("Fluid")
+                        .putString("id", "minecraft:water")
+                },
+                original.copy().apply { getList("Tanks", 10).getCompound(0).getCompound("Level").putFloat("Value", 0.5f) },
+                original.copy().apply { getList("Tanks", 10).getCompound(0).getCompound("Level").putFloat("Target", 0.5f) },
+                original.copy().apply { getList("Tanks", 10).getCompound(0).getCompound("Level").putFloat("Speed", 0.5f) },
+            )) {
+                assertNotEquals(NativePropulsionPayload.forComparison(original), NativePropulsionPayload.forComparison(changed))
+            }
+            assertFailsWith<IllegalStateException> {
+                NativePropulsionPayload.forComparison(
+                    original.copy().apply {
+                        getList("Tanks", 10).getCompound(0).getCompound("Level").putBoolean("Force", false)
+                    },
+                )
+            }
         }
     }
 
