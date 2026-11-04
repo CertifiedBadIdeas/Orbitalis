@@ -20,6 +20,9 @@ limitations under the License.
 
 ## 0.2.0 — In development
 
+- Include ordinary occupied blocks in transfer participant preparation, staging and recovery maps,
+  preserving external attachments such as bridge displays across native plot reconstruction.
+
 - Support independent larger ships for surface/space transfers: up to 64 blocks per native axis,
   65,536 blocks of native bounds and 25 occupied plot chunks, with rotation-safe destination bounds.
 

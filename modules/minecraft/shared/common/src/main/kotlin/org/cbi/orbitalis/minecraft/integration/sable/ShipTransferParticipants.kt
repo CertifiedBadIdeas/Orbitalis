@@ -33,7 +33,8 @@ interface ShipTransferParticipant {
         fun resolve()
     }
 
-    /** Source plot ticks are held. Do not block; readiness must include final persistence. */
+    /** Source plot ticks are held. Positions include all occupied blocks, including ordinary backing blocks.
+     * Do not block; readiness must include final persistence. */
     fun prepare(
         source: ServerLevel,
         positions: Set<BlockPos>,

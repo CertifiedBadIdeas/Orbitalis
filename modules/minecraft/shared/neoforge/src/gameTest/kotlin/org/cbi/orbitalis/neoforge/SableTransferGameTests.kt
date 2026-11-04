@@ -254,6 +254,10 @@ object SableTransferGameTests {
                 ): ShipTransferParticipant.Preparation {
                     val ready = CompletableFuture<Void>()
                     helper.assertTrue(positions.isNotEmpty(), "Preparation did not receive block addresses")
+                    helper.assertTrue(
+                        positions.any { !source.getBlockState(it).isAir && !source.getBlockState(it).hasBlockEntity() },
+                        "Preparation omitted ordinary hull blocks",
+                    )
                     helper.runAfterDelay(2) {
                         helper.assertTrue(
                             positions.all { ShipTransferTickGate.blocks(source, it) },
@@ -283,12 +287,19 @@ object SableTransferGameTests {
                         override fun resolve() {
                             helper.assertTrue(!resolved, "Participant resolved twice")
                             resolved = true
+                            helper.assertTrue(
+                                positions.any { (a, b) ->
+                                    (!source.getBlockState(a).isAir && !source.getBlockState(a).hasBlockEntity()) ||
+                                        (!destination.getBlockState(b).isAir && !destination.getBlockState(b).hasBlockEntity())
+                                },
+                                "Staging/recovery omitted ordinary hull blocks",
+                            )
                             for ((a, b) in positions) {
-                                val old = source.getBlockEntity(a)
-                                val next = destination.getBlockEntity(b)
-                                helper.assertTrue((old == null) != (next == null), "Authority resolved while both or neither copies exist")
-                                val world = if (old != null) source else destination
-                                val position = if (old != null) a else b
+                                val old = !source.getBlockState(a).isAir
+                                val next = !destination.getBlockState(b).isAir
+                                helper.assertTrue(old != next, "Authority resolved while both or neither copies exist")
+                                val world = if (old) source else destination
+                                val position = if (old) a else b
                                 helper.assertTrue(
                                     ShipTransferTickGate.blocks(world, position),
                                     "Winner resumed before participant resolution",

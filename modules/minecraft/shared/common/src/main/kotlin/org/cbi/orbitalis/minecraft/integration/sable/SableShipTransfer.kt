@@ -378,11 +378,7 @@ class SableShipTransfer(
         pilot = player
         transferStarted = System.nanoTime()
         try {
-            val positions =
-                body.plot.loadedChunks
-                    .flatMap { it.chunk.blockEntities.keys }
-                    .map { it.immutable() }
-                    .toSet()
+            val positions = ShipTransferBlocks.live(body)
             for (participant in participants) preparations.add(participant.prepare(body.level, positions))
             val ready = CompletableFuture.allOf(*preparations.map { it.ready }.toTypedArray())
             awaitCondition("Transfer participant preparation timed out", { ready.isDone }) {
@@ -461,9 +457,10 @@ class SableShipTransfer(
             )
         checkDestination(target, destination)
         closePreparations()
+        val blockPositions = blockMapping(source, destination, body.level)
         for (participant in this.participants) {
             participantScopes.add(
-                participant.stage(body.level, target, blockMapping(source, destination)),
+                participant.stage(body.level, target, blockPositions),
             )
         }
         val sourcePilot = player?.let(::playerState) ?: CompoundTag()
@@ -559,6 +556,7 @@ class SableShipTransfer(
     private fun blockMapping(
         source: CompoundTag,
         destination: CompoundTag,
+        sourceWorld: ServerLevel,
     ): Map<BlockPos, BlockPos> {
         val a = SableNBTUtils.readPose3d(source.getCompound("pose")).rotationPoint()
         val b = SableNBTUtils.readPose3d(destination.getCompound("pose")).rotationPoint()
@@ -567,13 +565,9 @@ class SableShipTransfer(
         require(dx.isFinite() && dz.isFinite() && dx == dx.toInt().toDouble() && dz == dz.toInt().toDouble()) {
             "Invalid native plot translation"
         }
-        val chunks = source.getCompound("plot").getCompound("chunks")
-        return chunks.allKeys
-            .flatMap { key -> chunks.getCompound(key).getList("block_entities", 10).map { it as CompoundTag } }
-            .associate { data ->
-                val from = BlockPos(data.getInt("x"), data.getInt("y"), data.getInt("z"))
-                from to from.offset(dx.toInt(), 0, dz.toInt())
-            }
+        return ShipTransferBlocks.captured(source, sourceWorld).associateWith { from ->
+            from.offset(dx.toInt(), 0, dz.toInt())
+        }
     }
 
     private fun stage(
@@ -823,12 +817,13 @@ class SableShipTransfer(
         active = record
         val sourceWorld = sourceLevel(record)
         val destinationWorld = destinationLevel(record)
+        val blockPositions = blockMapping(record.source, record.destination, sourceWorld)
         for (participant in participants) {
             participantScopes.add(
                 participant.recover(
                     sourceWorld,
                     destinationWorld,
-                    blockMapping(record.source, record.destination),
+                    blockPositions,
                     record.phase == ShipTransferPhase.COMMITTED,
                 ),
             )

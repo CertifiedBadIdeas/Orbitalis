@@ -113,7 +113,9 @@ an optional pilot and bounded entity/mount manifests are explicit. Common owns n
 journal and plot-chunk block-entity tick leases; NeoForge owns startup/tick/interaction wiring and
 a narrow Minecraft ticker hook that honors those leases without loading optional Sable classes.
 Optional `ShipTransferParticipant` adapters quiesce their own state asynchronously before native
-snapshot capture. Exact native block-address maps guard staging; participant resolution runs after
+snapshot capture. Exact native block-address maps include every occupied block, including ordinary backing blocks
+with external attachments. Recovery reconstructs that map from the native snapshot section palettes;
+no second address manifest is persisted. These maps guard staging; participant resolution runs after
 obsolete copies are removed and before native checkpoint/DONE publication. Recovery opens guards
 before loading either saved copy. A temporary startup ticker gate prevents copied block entities
 from starting before journal reconciliation; ordinary completion, rollback and coordinator close
