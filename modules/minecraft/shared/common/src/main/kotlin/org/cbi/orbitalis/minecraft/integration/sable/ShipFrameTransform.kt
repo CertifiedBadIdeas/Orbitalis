@@ -143,7 +143,16 @@ class ShipFrameTransform(
                             state.putDouble("z", state.getDouble("z") + plotDelta.z)
                         }
                     } else {
-                        player(original)
+                        player(original).also { transformed ->
+                            if (!old.hasUUID("vehicle")) {
+                                ShipTransferPlayerBounds.rebase(
+                                    original,
+                                    transformed,
+                                    sourcePose.orientation(),
+                                    destinationPose.orientation(),
+                                )
+                            }
+                        }
                     }
                 entry.put("state", moved)
             } else if (!old.getBoolean("plot")) {

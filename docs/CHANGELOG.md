@@ -20,6 +20,9 @@ limitations under the License.
 
 ## 0.2.0 — In development
 
+- Preserve the upright player collision box's support-plane gap during ship chart rotation,
+  preventing a standing pilot from spawning through an inverted deck.
+
 - Relocate Create pipe open-end owner addresses together with native plot blocks. Plot collisions
   now preserve the exact fluid/pressure payload without repeated reconstruction rollbacks.
 

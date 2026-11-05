@@ -433,6 +433,7 @@ data class ShipTransferRecord(
                 require(
                     !pilot.contains("ship_relative_motion") || pilot.contains("ship_relative_motion", 1),
                 ) { "Invalid pilot motion ownership" }
+                ShipTransferPlayerBounds.validate(pilot)
                 for (axis in listOf("x", "y", "z", "vx", "vy", "vz", "yaw", "pitch")) {
                     require(pilot.contains(axis, 99) && pilot.getDouble(axis).isFinite()) { "Invalid pilot state" }
                 }

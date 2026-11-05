@@ -252,3 +252,14 @@ plot-owned mount marks this at capture: native deck transport is separate from p
 second time, on both server restoration and the existing client motion payload. Free-flight player
 motion still uses the full inertial transform. Older states without this field retain their original
 absolute-motion interpretation; existing journal versions and packet schemas are unchanged.
+
+A live player snapshot also records optional `body_bounds` (center offsets `cx/cy/cz` and positive
+half extents `hx/hy/hz`, all finite and bounded to 16 blocks) from the server-owned native AABB.
+For an unmounted world-space deck player, chart placement transforms the box center and adjusts
+along the transformed hull normal by the difference in the upright box support radii. This keeps
+the same deck clearance when vanilla keeps its collision box upright in the destination chart.
+Transforming only the old foot point can put the box through a rotated floor. Relative walking
+motion and look direction use the existing frame transform; no continuous player force is added.
+Plot-owned/mounted players keep native mount placement. Old snapshots without bounds retain their
+existing foot-point interpretation. The optional data is validated in both passenger and pilot
+journal readers; journal and network versions are unchanged.

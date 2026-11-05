@@ -1016,6 +1016,7 @@ class SableShipTransfer(
                 it.putDouble("pitch", player.xRot.toDouble())
                 // Sable carries deck motion separately from the player's deltaMovement.
                 it.putBoolean("ship_relative_motion", SableShipContact.resolve(player) != null)
+                it.put("body_bounds", ShipTransferPlayerBounds.capture(player))
             }
 
         private fun position(tag: CompoundTag) = Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"))
