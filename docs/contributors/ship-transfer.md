@@ -177,7 +177,9 @@ transfers for inspection/restart, instead of guessing ownership. Preserve the jo
 
 Plot relocation shifts the serialized local rotation point, absolute block-entity x/z and attached
 entity `Pos`, plus the pinned Create link's absolute `LastKnownPosition` and Propulsion 1.1.5
-vector engines' four directional `*LastKnownPosition` addresses. Frequencies remain unchanged. Physical world pose/bounds,
+vector engines' four directional `*LastKnownPosition` addresses. Pinned Create pipe/pump/valve
+open ends also move their `Location.Pos` owner address after verifying it matches the source block
+and connection face. Their fluid, flow, pressure and direction remain exact. Frequencies remain unchanged. Physical world pose/bounds,
 orientation, exact velocities, ship/entity UUIDs and payloads
 remain unchanged apart from the existing world-frame height translation. Chunk keys are native
 plot-relative coordinates. Pinned Super Glue/Honey Glue `From`/`To` bounds and Propulsion controller

@@ -263,6 +263,7 @@ object SableShipSnapshot {
                     val previous = BlockPos.of(data.getLong(field))
                     data.putLong(field, previous.offset(dx.toInt(), 0, dz.toInt()).asLong())
                 }
+                NativeCreatePipePayload.relocate(data, dx.toInt(), dz.toInt())
                 data.putInt("x", Math.addExact(data.getInt("x"), dx.toInt()))
                 data.putInt("z", Math.addExact(data.getInt("z"), dz.toInt()))
             }

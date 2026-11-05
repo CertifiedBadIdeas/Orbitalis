@@ -20,6 +20,9 @@ limitations under the License.
 
 ## 0.2.0 — In development
 
+- Relocate Create pipe open-end owner addresses together with native plot blocks. Plot collisions
+  now preserve the exact fluid/pressure payload without repeated reconstruction rollbacks.
+
 - Include ordinary occupied blocks in transfer participant preparation, staging and recovery maps,
   preserving external attachments such as bridge displays across native plot reconstruction.
 
