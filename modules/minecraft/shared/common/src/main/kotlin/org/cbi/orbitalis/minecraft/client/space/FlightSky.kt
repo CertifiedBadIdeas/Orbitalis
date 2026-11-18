@@ -22,7 +22,7 @@ import net.minecraft.client.Camera
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.world.level.Level
 import org.cbi.orbitalis.core.planet.Vector3
-import org.cbi.orbitalis.minecraft.flight.FlatPlanetSpace
+import org.cbi.orbitalis.minecraft.flight.CelestialFlight
 import org.cbi.orbitalis.minecraft.flight.FlightAtmosphere
 import org.cbi.orbitalis.minecraft.flight.FlightSpaceCoordinates
 
@@ -38,12 +38,13 @@ object FlightSky {
             return 1f
         }
         if (level.dimension() != Level.OVERWORLD) return 0f
+        // A client level may render before its first authoritative celestial snapshot arrives.
+        // Keep vanilla surface weather until this connection supplies its own geometry.
+        val geometry = CelestialFlight.clientProfileSnapshot?.geometry ?: return 0f
         val p = camera.position
         return FlightAtmosphere.vacuum(
             Vector3(p.x, p.y, p.z),
-            CelestialView
-                .sample()
-                .frames.profile.geometry,
+            geometry,
         )
     }
 }

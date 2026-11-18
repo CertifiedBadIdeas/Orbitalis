@@ -20,6 +20,9 @@ limitations under the License.
 
 ## 0.2.0 — In development
 
+- Keep native surface weather until the first celestial snapshot arrives after joining a world,
+  preventing an early-render crash when reconnecting in the same client.
+
 - Relocate Create pipe open-end owner addresses together with native plot blocks. Plot collisions
   now preserve the exact fluid/pressure payload without repeated reconstruction rollbacks.
 
