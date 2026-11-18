@@ -35,7 +35,7 @@ adjacent `<filename>.license` sidecar and include it with the resource in archiv
 | Material | Origin / version | License | Distribution |
 | --- | --- | --- | --- |
 | Gradle/worktree tooling and tests | Compukters d2a6dccd11aae3c1ed801a0d40bf9542da61389c | Apache-2.0 | Source; upstream notices preserved |
-| Gradle wrapper | Existing project wrapper; Gradle 9.8.1 distribution | Apache-2.0 | Wrapper source/binary; Gradle's notices retained by the distribution |
+| Gradle wrapper | Existing project wrapper; Gradle 9.9.1 distribution | Apache-2.0 | Wrapper source/binary; Gradle's notices retained by the distribution |
 | Kotlin stdlib | org.jetbrains.kotlin:kotlin-stdlib:2.4.10 | Apache-2.0 and upstream third-party notices | Nested by Loom; legal files packaged beside it from licenses/kotlin-stdlib; verified in JAR |
 | Sable API / development runtime | Sable 2.0.6 (Modrinth fg9dTRz9), Companion 1.6.0 API | Sable: PolyForm Shield 1.0.0; Companion: MIT | Compile-only APIs; original Sable release installed automatically in standard dev game run directories; never bundled by Orbitalis; see [provenance](sable/PROVENANCE.md) |
 | Optional flight-engine APIs and consumer runtime/extraction scripts | Create 6.0.10, Aeronautics bundle 1.3.2, Propulsion 1.1.5, client-only Voxy/WorldGen/Roxy/Connector/Forgified Fabric API/Sodium and supporting libraries | Separate upstream code/asset terms | Create/Propulsion/Ponder/Registrate compile-only APIs in the isolated optional adapter; separate consumer runtime; no upstream implementation bundled by Orbitalis; see [inventory and licenses](flight-consumer/PROVENANCE.md) |

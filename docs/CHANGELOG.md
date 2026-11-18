@@ -20,6 +20,8 @@ limitations under the License.
 
 ## 0.2.0 — In development
 
+- Build wrappers use Gradle 9.9.1 with verified distribution and wrapper checksums.
+
 - Keep native surface weather until the first celestial snapshot arrives after joining a world,
   preventing an early-render crash when reconnecting in the same client.
 
