@@ -21,7 +21,7 @@ limitations under the License.
 
 ## Prerequisites and bootstrap
 
-Use JDK 25 to launch Gradle 9.8.1 and install JDK 21 for project compilation. Set JAVA_HOME or configure
+Use JDK 25 to launch Gradle 9.9.1 and install JDK 21 for project compilation. Set JAVA_HOME or configure
 Gradle's installation discovery. Python 3.11+, Git, GNU cp, flock and a filesystem supporting reflinks
 are needed by the Linux development helpers. The Gradle wrapper is checksummed. The helpers are Linux
 workflows; gradlew.bat is available for ordinary Windows Gradle use, without the Linux isolation helpers.

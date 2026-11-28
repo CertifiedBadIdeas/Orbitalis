@@ -42,7 +42,7 @@ Before running the dedicated server, read and accept the Minecraft EULA yourself
 `consumers/flight/run/server/eula.txt`. The build does not accept it automatically.
 Client and server worlds are separate under `consumers/flight/run/client` and `run/server`.
 Use disposable worlds for experiments; do not copy existing player worlds into the stand.
-The stand also contains the same checksummed Gradle 9.8.1 wrapper as the root:
+The stand also contains the same checksummed Gradle 9.9.1 wrapper as the root:
 
 ```sh
 cd consumers/flight
